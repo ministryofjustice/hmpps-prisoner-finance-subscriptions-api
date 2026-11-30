@@ -24,7 +24,8 @@ subscriptions-api:
 
 hmpps:
   sqs:
-    provider: localstack
+    provider: ${SQS_PROVIDER:localstack}
+    localstackUrl: ${SQS_LOCALSTACK_URL:http://localhost:4566}
     queues:
       domainevents:
         queueName: prisoner-finance-event-queue
