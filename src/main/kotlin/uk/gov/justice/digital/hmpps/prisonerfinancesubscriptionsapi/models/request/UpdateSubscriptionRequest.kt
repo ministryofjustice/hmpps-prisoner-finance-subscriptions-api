@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.request
 
-import com.fasterxml.jackson.annotation.JsonIgnore
 import io.swagger.v3.oas.annotations.media.Schema
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.validators.ValidSubscriptionUpdateRequest
 import java.time.LocalDate
@@ -12,9 +11,9 @@ class UpdateSubscriptionRequest(
       "You cannot update a start date if the subscription is already active i.e. the start date is in the past. " +
       "Must be before the end date if set.",
     example = "2026-11-04",
-    required = false,
+    required = true,
   )
-  val startDate: LocalDate? = null,
+  val startDate: LocalDate,
 
   @field:Schema(
     description = "The end date of the subscription. " +
@@ -37,9 +36,4 @@ class UpdateSubscriptionRequest(
     required = true,
   )
   val updatedBy: String,
-) {
-
-  @JsonIgnore
-  @Schema(hidden = true)
-  fun isEmpty(): Boolean = this.endDate == null && this.startDate == null && this.comment == null
-}
+)
