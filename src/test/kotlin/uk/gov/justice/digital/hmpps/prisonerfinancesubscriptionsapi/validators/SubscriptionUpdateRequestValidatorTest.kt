@@ -23,18 +23,9 @@ class SubscriptionUpdateRequestValidatorTest {
   }
 
   @Test
-  fun `should return false if the start date is in the past`() {
-    val updateSubscriptionRequest = UpdateSubscriptionRequest(
-      startDate = LocalDate.now().minusDays(30),
-      updatedBy = updatedBy,
-    )
-    val ok = validator.isValid(updateSubscriptionRequest, null)
-    assertThat(ok).isFalse()
-  }
-
-  @Test
   fun `should return false if the end date is in the past`() {
     val updateSubscriptionRequest = UpdateSubscriptionRequest(
+      startDate = LocalDate.now(),
       endDate = LocalDate.now().minusDays(30),
       updatedBy = updatedBy,
     )
@@ -50,13 +41,6 @@ class SubscriptionUpdateRequestValidatorTest {
       updatedBy = updatedBy,
     )
 
-    val ok = validator.isValid(updateSubscriptionRequest, null)
-    assertThat(ok).isFalse()
-  }
-
-  @Test
-  fun `should return false if the request is empty`() {
-    val updateSubscriptionRequest = UpdateSubscriptionRequest(updatedBy = updatedBy)
     val ok = validator.isValid(updateSubscriptionRequest, null)
     assertThat(ok).isFalse()
   }

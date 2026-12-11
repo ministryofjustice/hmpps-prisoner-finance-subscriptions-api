@@ -11,7 +11,6 @@ import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.config.ROLE_
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.entities.SubAccountRef
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.enums.SubscriptionPaymentSchedule
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.request.CreateSubscriptionRequest
-import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.request.UpdateSubscriptionRequest
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.response.PagedResponse
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.response.SubscriptionResponse
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.repositories.IdempotencyKeyDataRepository
@@ -88,25 +87,6 @@ class IntegrationTestHelpers(
       .responseBody!!
 
     return subscriptionResponse
-  }
-
-  fun updateSubscription(subscriptionId: UUID, endDate: LocalDate, updatedBy: String = "UPDATED_USER"): SubscriptionResponse {
-    val updateSubscriptionRequest: UpdateSubscriptionRequest = UpdateSubscriptionRequest(
-      endDate = endDate,
-      updatedBy = updatedBy,
-    )
-
-    val updatedResponse = webTestClient.post().uri("/subscriptions/$subscriptionId/update")
-      .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
-      .bodyValue(updateSubscriptionRequest)
-      .exchange()
-      .expectStatus()
-      .isOk
-      .expectBody<SubscriptionResponse>()
-      .returnResult()
-      .responseBody!!
-
-    return updatedResponse
   }
 
   companion object {

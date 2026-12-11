@@ -499,6 +499,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
     @Test
     fun `should update subscription with end date and return 200`() {
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
+        startDate = subscriptionResponse.startDate,
         endDate = LocalDate.now(),
         updatedBy = updatedUser,
       )
@@ -558,6 +559,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
     @Test
     fun `should update subscription with comment and return 200`() {
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
+        startDate = subscriptionResponse.startDate,
         comment = "This is a comment",
         updatedBy = updatedUser,
       )
@@ -577,6 +579,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
     @Test
     fun `should return 400 when trying to set end date before the start date`() {
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
+        startDate = subscriptionResponse.startDate,
         endDate = subscriptionResponse.startDate.minusDays(7),
         updatedBy = updatedUser,
       )
@@ -592,6 +595,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
     @Test
     fun `should return 400 when trying to set start date after the end date`() {
       val updateEndDateRequest = UpdateSubscriptionRequest(
+        startDate = subscriptionResponse.startDate,
         endDate = LocalDate.now().plusDays(2),
         updatedBy = updatedUser,
       )
@@ -677,6 +681,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
       )
 
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
+        startDate = subscriptionResponse.startDate,
         endDate = LocalDate.now().minusDays(7),
         updatedBy = updatedUser,
       )
@@ -690,18 +695,6 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
         .expectBody<ErrorResponse>()
         .returnResult()
         .responseBody!!
-    }
-
-    @Test
-    fun `should return 400 when no fields to update provided`() {
-      val updateSubscriptionRequest = UpdateSubscriptionRequest(updatedBy = updatedUser)
-
-      webTestClient.post().uri("/subscriptions/${subscriptionResponse.id}/update")
-        .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
-        .bodyValue(updateSubscriptionRequest)
-        .exchange()
-        .expectStatus()
-        .isBadRequest
     }
 
     @Test
@@ -727,6 +720,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
         .bodyValue(
           """
           { 
+          "startDate": "${subscriptionResponse.startDate}",
           "comment": "comment text"
           }
           """.trimIndent(),
@@ -739,6 +733,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
     @Test
     fun `should return 401 when unauthorised`() {
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
+        startDate = subscriptionResponse.startDate,
         endDate = LocalDate.now(),
         updatedBy = updatedUser,
       )
@@ -753,6 +748,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
     @CsvSource("WRONG_ROLE", "ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RO")
     fun `should return 403 forbidden when user does not have the correct role`(role: String) {
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
+        startDate = subscriptionResponse.startDate,
         endDate = LocalDate.now(),
         updatedBy = updatedUser,
       )
@@ -767,6 +763,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
     @Test
     fun `should return 404 when subscription does not exist`() {
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
+        startDate = subscriptionResponse.startDate,
         endDate = LocalDate.now(),
         updatedBy = updatedUser,
       )

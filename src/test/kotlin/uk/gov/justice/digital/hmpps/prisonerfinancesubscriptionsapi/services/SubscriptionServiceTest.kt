@@ -174,15 +174,16 @@ class SubscriptionServiceTest {
     val subscriptionId: UUID = UUID.randomUUID()
     val updatedEndDate: LocalDate = LocalDate.now()
     val updatedUser = "UPDATED_USER"
+    val startDate = LocalDate.now()
 
     @Test
     fun `should return subscription entity once end date updated successfully`() {
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
+        startDate = startDate,
         endDate = updatedEndDate,
         updatedBy = updatedUser,
       )
 
-      val startDate = LocalDate.now()
       val subscriptionEntity = SubscriptionEntity(
         subscriptionId = subscriptionId,
         legacyPaymentProfileId = 1234,
@@ -213,7 +214,7 @@ class SubscriptionServiceTest {
     @Test
     fun `should return subscription entity once start date updated successfully`() {
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
-        startDate = LocalDate.now(),
+        startDate = startDate,
         updatedBy = updatedUser,
       )
 
@@ -247,8 +248,8 @@ class SubscriptionServiceTest {
     @Test
     fun `should return subscription entity once all fields are updated successfully`() {
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
-        startDate = LocalDate.now(),
-        endDate = LocalDate.now().plusDays(10),
+        startDate = startDate,
+        endDate = startDate.plusDays(10),
         comment = "This is a television subscription",
         updatedBy = updatedUser,
       )
@@ -284,6 +285,7 @@ class SubscriptionServiceTest {
     @Test
     fun `should update updatedBy user in subscription entity once updated successfully`() {
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
+        startDate = startDate,
         endDate = updatedEndDate,
         updatedBy = updatedUser,
       )
@@ -293,7 +295,7 @@ class SubscriptionServiceTest {
         legacyPaymentProfileId = 1234,
         amount = 50,
         paymentSchedule = SubscriptionPaymentSchedule.MONDAY,
-        startDate = LocalDate.now(),
+        startDate = startDate,
         endDate = null,
         subscriptionType = "",
         reference = "",
@@ -318,6 +320,7 @@ class SubscriptionServiceTest {
     @Test
     fun `should throw exception if subscription does not exist`() {
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
+        startDate = startDate,
         endDate = updatedEndDate,
         updatedBy = updatedUser,
       )
@@ -356,6 +359,7 @@ class SubscriptionServiceTest {
       whenever { subscriptionsRepository.getSubscriptionEntityBySubscriptionId(subscriptionId) }.thenReturn(subscriptionEntity)
 
       val updateSubscriptionRequest = UpdateSubscriptionRequest(
+        startDate = startDate,
         endDate = endDateInThePast,
         updatedBy = updatedUser,
       )
