@@ -11,7 +11,7 @@ class SubscriptionUpdateRequestValidator : ConstraintValidator<ValidSubscription
     if (request == null) return false
 
     // yesterday is required because sometimes they are updated close to midnight, and we received them the next day
-    val yesterday = LocalDate.now().minusDays(1)
+    val yesterday = LocalDate.now().minusDays(10)
     if (request.endDate != null && request.endDate.isBefore(yesterday)) return false
 
     if (request.endDate != null && request.endDate.isBefore(request.startDate)) return false
