@@ -10,8 +10,9 @@ class SubscriptionUpdateRequestValidator : ConstraintValidator<ValidSubscription
   override fun isValid(request: UpdateSubscriptionRequest?, p1: ConstraintValidatorContext?): Boolean {
     if (request == null) return false
 
-    val today = LocalDate.now()
-    if (request.endDate != null && request.endDate.isBefore(today)) return false
+    // yesterday is required because sometimes they are updated close to midnight, and we received them the next day
+    val yesterday = LocalDate.now().minusDays(1)
+    if (request.endDate != null && request.endDate.isBefore(yesterday)) return false
 
     if (request.endDate != null && request.endDate.isBefore(request.startDate)) return false
 
