@@ -28,7 +28,7 @@ class SubscriptionUpdateRequestValidatorTest {
   @CsvSource(
     "yesterday, 1, true",
     "today, 0, true",
-    "last month, 30, false"
+    "last month, 30, false",
   )
   fun `should return false if the end date is in the past`(description: String, daysAgo: Long, expected: Boolean) {
     val updateSubscriptionRequest = UpdateSubscriptionRequest(

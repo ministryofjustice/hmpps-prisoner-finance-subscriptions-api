@@ -47,7 +47,7 @@ class SubscriptionService(private val subscriptionsRepository: SubscriptionsRepo
     val subscriptionEntity = subscriptionsRepository.getSubscriptionEntityBySubscriptionId(subscriptionId)
       ?: throw CustomException("Could not find subscription", HttpStatus.NOT_FOUND)
 
-    val updatedStartDate = updateSubscriptionRequest.startDate ?: subscriptionEntity.startDate
+    val updatedStartDate = updateSubscriptionRequest.startDate
     val updatedEndDate = updateSubscriptionRequest.endDate ?: subscriptionEntity.endDate
     val updatedComment = updateSubscriptionRequest.comment ?: subscriptionEntity.comment
     val entityCopy = subscriptionEntity.copy(startDate = updatedStartDate, endDate = updatedEndDate, comment = updatedComment, updatedBy = updateSubscriptionRequest.updatedBy)
