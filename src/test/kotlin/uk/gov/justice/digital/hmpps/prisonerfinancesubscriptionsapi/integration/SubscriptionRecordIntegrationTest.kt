@@ -451,7 +451,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
     }
 
     @Test
-    fun `should return summary filtered by active subscriptions`(){
+    fun `should return summary filtered by active subscriptions`() {
       val prisonNumber = "A1234BC"
 
       val firstCreateSubscriptionRequest = CreateSubscriptionRequest(
@@ -516,7 +516,6 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
         .bodyValue(secondCreateSubscriptionRequest)
         .exchange()
 
-
       // Inactive subscription
       webTestClient.post().uri("/subscriptions")
         .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
@@ -536,7 +535,6 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
 
       assertThat(actualResponse.weeklyPaymentAmount).isEqualTo(expectedResponse.weeklyPaymentAmount)
       assertThat(actualResponse.subscriptionCount).isEqualTo(expectedResponse.subscriptionCount)
-
     }
 
     @Test
