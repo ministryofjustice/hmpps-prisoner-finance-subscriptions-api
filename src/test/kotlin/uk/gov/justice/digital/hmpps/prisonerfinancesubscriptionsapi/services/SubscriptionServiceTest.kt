@@ -157,7 +157,7 @@ class SubscriptionServiceTest {
         comment = "This is a television subscription",
       )
 
-      whenever { subscriptionsRepository.findByPrisonNumber(prisonerNumber) }.thenReturn(
+      whenever { subscriptionsRepository.getActiveSubscriptionsForPrisonNumber(prisonerNumber) }.thenReturn(
         listOf(mockedSubscriptionEntity, mockedSubscriptionEntity),
       )
 

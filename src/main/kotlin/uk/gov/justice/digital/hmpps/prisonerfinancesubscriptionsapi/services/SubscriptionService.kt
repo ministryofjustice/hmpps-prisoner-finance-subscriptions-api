@@ -35,7 +35,7 @@ class SubscriptionService(private val subscriptionsRepository: SubscriptionsRepo
   }
 
   fun getSubscriptionSummary(prisonerNumber: String): AccountSubscriptionSummaryResponse {
-    val subscriptionRecords = subscriptionsRepository.findByPrisonNumber(prisonerNumber)
+    val subscriptionRecords = subscriptionsRepository.getActiveSubscriptionsForPrisonNumber(prisonerNumber)
 
     return AccountSubscriptionSummaryResponse(
       weeklyPaymentAmount = subscriptionRecords.sumOf { it.amount },

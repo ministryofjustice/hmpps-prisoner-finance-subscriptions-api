@@ -18,6 +18,11 @@ interface SubscriptionsRepository : JpaRepository<SubscriptionEntity, UUID> {
     pageable: Pageable,
   ): Page<SubscriptionEntity>
 
+  @Query("select s from SubscriptionEntity s where s.prisonNumber = :prisonNumber and ( s.endDate is null or s.endDate >= CURRENT_DATE)")
+  fun getActiveSubscriptionsForPrisonNumber(
+    prisonNumber: String,
+  ): List<SubscriptionEntity>
+
   fun getSubscriptionEntitiesByPrisonNumber(prisonNumber: String, pageable: Pageable? = null): Page<SubscriptionEntity>
 
   fun getSubscriptionEntitiesByPrisonNumberAndEndDateIsBefore(prisonNumber: String, endDate: LocalDate = LocalDate.now(), pageable: Pageable? = null): Page<SubscriptionEntity>
