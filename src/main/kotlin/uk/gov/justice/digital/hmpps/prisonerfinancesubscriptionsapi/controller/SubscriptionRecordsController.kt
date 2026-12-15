@@ -103,7 +103,7 @@ class SubscriptionRecordsController(
     value = [
       ApiResponse(
         responseCode = "200",
-        description = "Get subscription summary",
+        description = "Get active subscription summary for prisonNumber",
         content = [Content(mediaType = "application/json", schema = Schema(implementation = AccountSubscriptionSummaryResponse::class))],
       ),
       ApiResponse(
