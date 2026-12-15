@@ -451,6 +451,93 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
     }
 
     @Test
+    fun `should return summary filtered by active subscriptions`() {
+      val prisonNumber = "A1234BC"
+
+      val firstCreateSubscriptionRequest = CreateSubscriptionRequest(
+        legacyPaymentProfileId = 123456788,
+        amount = 100,
+        paymentSchedule = SubscriptionPaymentSchedule.MONDAY,
+        startDate = LocalDate.now(),
+        endDate = null,
+        subscriptionType = "TELE",
+        reference = "REF",
+        createdBy = "USER",
+        createdAt = Instant.now(),
+        prisonId = "LEI",
+        prisonNumber = prisonNumber,
+        subAccountRef = SubAccountRef.CASH,
+      )
+
+      val secondCreateSubscriptionRequest = CreateSubscriptionRequest(
+        legacyPaymentProfileId = 123456789,
+        amount = 150,
+        paymentSchedule = SubscriptionPaymentSchedule.MONDAY,
+        startDate = LocalDate.now(),
+        endDate = null,
+        subscriptionType = "TELE",
+        reference = "REF",
+        createdBy = "USER",
+        createdAt = Instant.now(),
+        prisonId = "LEI",
+        prisonNumber = prisonNumber,
+        subAccountRef = SubAccountRef.CASH,
+      )
+
+      val createInactiveSubscriptionRequest = CreateSubscriptionRequest(
+        legacyPaymentProfileId = 12345886765,
+        amount = 150,
+        paymentSchedule = SubscriptionPaymentSchedule.MONDAY,
+        startDate = LocalDate.now().minusDays(10),
+        endDate = LocalDate.now().minusDays(5),
+        subscriptionType = "TELE",
+        reference = "REF",
+        createdBy = "USER",
+        createdAt = Instant.now(),
+        prisonId = "LEI",
+        prisonNumber = prisonNumber,
+        subAccountRef = SubAccountRef.CASH,
+      )
+
+      val expectedResponse = AccountSubscriptionSummaryResponse(
+        weeklyPaymentAmount = firstCreateSubscriptionRequest.amount + secondCreateSubscriptionRequest.amount,
+        subscriptionCount = 2,
+      )
+
+      webTestClient.post().uri("/subscriptions")
+        .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
+        .headers(setIdempotencyKey(UUID.randomUUID()))
+        .bodyValue(firstCreateSubscriptionRequest)
+        .exchange()
+
+      webTestClient.post().uri("/subscriptions")
+        .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
+        .headers(setIdempotencyKey(UUID.randomUUID()))
+        .bodyValue(secondCreateSubscriptionRequest)
+        .exchange()
+
+      // Inactive subscription
+      webTestClient.post().uri("/subscriptions")
+        .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
+        .headers(setIdempotencyKey(UUID.randomUUID()))
+        .bodyValue(createInactiveSubscriptionRequest)
+        .exchange()
+        .expectStatus().isCreated
+
+      val actualResponse = webTestClient.get().uri("/subscriptions/account/$prisonNumber/summary")
+        .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RO)))
+        .exchange()
+        .expectStatus()
+        .isOk
+        .expectBody<AccountSubscriptionSummaryResponse>()
+        .returnResult()
+        .responseBody!!
+
+      assertThat(actualResponse.weeklyPaymentAmount).isEqualTo(expectedResponse.weeklyPaymentAmount)
+      assertThat(actualResponse.subscriptionCount).isEqualTo(expectedResponse.subscriptionCount)
+    }
+
+    @Test
     fun `should return 0 balance when the prisoner has no subscriptions`() {
       val actualResponse = webTestClient.get().uri("/subscriptions/account/$prisonNumber/summary")
         .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RO)))
