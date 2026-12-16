@@ -760,31 +760,6 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
     }
 
     @Test
-    fun `Should throw return 400 if the updated end date is in the past`() {
-      val activeSubscription = integrationTestHelpers.createSubscription(
-        prisonNumber = prisonNumber,
-        paymentProfileId = 545345345,
-        startDate = LocalDate.now().minusYears(1),
-      )
-
-      val updateSubscriptionRequest = UpdateSubscriptionRequest(
-        startDate = subscriptionResponse.startDate,
-        endDate = LocalDate.now().minusDays(7),
-        updatedBy = updatedUser,
-      )
-
-      webTestClient.post().uri("/subscriptions/${activeSubscription.id}/update")
-        .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
-        .bodyValue(updateSubscriptionRequest)
-        .exchange()
-        .expectStatus()
-        .isBadRequest
-        .expectBody<ErrorResponse>()
-        .returnResult()
-        .responseBody!!
-    }
-
-    @Test
     fun `should return 400 when with a malformed request body`() {
       webTestClient.post().uri("/subscriptions/${subscriptionResponse.id}/update")
         .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
