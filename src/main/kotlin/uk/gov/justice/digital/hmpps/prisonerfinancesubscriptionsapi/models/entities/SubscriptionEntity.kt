@@ -5,6 +5,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
+import jakarta.persistence.Index
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
 import org.hibernate.annotations.Immutable
@@ -24,6 +25,7 @@ import java.util.UUID
       columnNames = ["legacy_payment_profile_id"],
     ),
   ],
+  indexes = [Index(name = "idx_subscriptions_prison_number", columnList = "prison_number")],
 )
 @Audited
 @AuditTable(value = "subscriptions_aud")
