@@ -10,7 +10,6 @@ import org.junit.jupiter.params.provider.CsvSource
 import org.springframework.test.web.reactive.server.expectBody
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.config.ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RO
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.config.ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW
-import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.integration.helpers.IntegrationTestHelpers
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.integration.helpers.IntegrationTestHelpers.Companion.setIdempotencyKey
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.entities.SubAccountRef
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.enums.SubscriptionPaymentSchedule
@@ -59,7 +58,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
       val idempotencyKey = UUID.randomUUID()
       val response = webTestClient.post().uri("/subscriptions")
         .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
-        .headers(IntegrationTestHelpers.setIdempotencyKey(idempotencyKey))
+        .headers(setIdempotencyKey(idempotencyKey))
         .bodyValue(createSubscriptionRequest)
         .exchange()
         .expectStatus()
@@ -104,7 +103,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
 
       val response = webTestClient.post().uri("/subscriptions")
         .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
-        .headers(IntegrationTestHelpers.setIdempotencyKey(idempotencyKey))
+        .headers(setIdempotencyKey(idempotencyKey))
         .bodyValue(createSubscriptionRequest)
         .exchange()
         .expectStatus()
@@ -125,7 +124,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
 
       val responseOne = webTestClient.post().uri("/subscriptions")
         .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
-        .headers(IntegrationTestHelpers.setIdempotencyKey(idempotencyKey))
+        .headers(setIdempotencyKey(idempotencyKey))
         .bodyValue(createSubscriptionRequest)
         .exchange()
         .expectStatus()
@@ -136,7 +135,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
 
       val responseTwo = webTestClient.post().uri("/subscriptions")
         .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
-        .headers(IntegrationTestHelpers.setIdempotencyKey(idempotencyKey))
+        .headers(setIdempotencyKey(idempotencyKey))
         .bodyValue(createSubscriptionRequest)
         .exchange()
         .expectStatus()
@@ -165,7 +164,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
 
       val responseOne = webTestClient.post().uri("/subscriptions")
         .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
-        .headers(IntegrationTestHelpers.setIdempotencyKey(idempotencyKey))
+        .headers(setIdempotencyKey(idempotencyKey))
         .bodyValue(createSubscriptionRequest)
         .exchange()
         .expectStatus()
@@ -176,7 +175,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
 
       val responseTwo = webTestClient.post().uri("/subscriptions")
         .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
-        .headers(IntegrationTestHelpers.setIdempotencyKey(idempotencyKey))
+        .headers(setIdempotencyKey(idempotencyKey))
         .bodyValue(createSubscriptionRequest)
         .exchange()
         .expectStatus()
@@ -241,7 +240,7 @@ class SubscriptionRecordIntegrationTest : IntegrationTestBase() {
       val idempotencyKey = UUID.randomUUID()
       webTestClient.post().uri("/subscriptions")
         .headers(setAuthorisation(roles = listOf(ROLE_PRISONER_FINANCE__SUBSCRIPTIONS__RW)))
-        .headers(IntegrationTestHelpers.setIdempotencyKey(idempotencyKey))
+        .headers(setIdempotencyKey(idempotencyKey))
         .bodyValue(createSubscriptionRequestWithoutLegacyPaymentProfileId)
         .exchange()
         .expectStatus()

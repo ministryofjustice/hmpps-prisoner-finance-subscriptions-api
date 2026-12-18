@@ -105,4 +105,7 @@ class SubscriptionService(private val subscriptionsRepository: SubscriptionsRepo
 
     subscriptionsRepository.saveAll(subscriptions)
   }
+
+//  fun paySubscription(subscriptionId: UUID) {
+//  }
 }
