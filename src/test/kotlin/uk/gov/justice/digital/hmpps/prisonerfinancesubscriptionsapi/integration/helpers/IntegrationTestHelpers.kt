@@ -42,6 +42,10 @@ class IntegrationTestHelpers(
     subscriptionsRepository.deleteAllInBatch()
   }
 
+  fun setWebClient(webClient: WebTestClient) {
+    webTestClient = webClient
+  }
+
   internal fun setAuthorisation(
     username: String? = "AUTH_ADM",
     roles: List<String> = listOf(),
