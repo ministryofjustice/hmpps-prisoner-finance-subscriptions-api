@@ -29,6 +29,7 @@ import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.reque
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.request.UpdateSubscriptionRequest
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.response.SubscriptionResponse
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.repositories.IdempotencyKeyDataRepository
+import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.repositories.SubscriptionsPaymentsRepository
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.repositories.SubscriptionsRepository
 import java.time.Instant
 import java.time.LocalDate
@@ -42,6 +43,9 @@ class SubscriptionServiceTest {
 
   @Mock
   lateinit var subscriptionsRepository: SubscriptionsRepository
+
+  @Mock
+  lateinit var subscriptionsPaymentsRepository: SubscriptionsPaymentsRepository
 
   @Mock
   lateinit var generalLedgerApiClient: GeneralLedgerApiClient
@@ -642,28 +646,34 @@ class SubscriptionServiceTest {
   @Nested
   inner class PaySubscription {
     val subscriptionId: UUID = UUID.randomUUID()
+    val idempotencyKey: UUID = UUID.randomUUID()
+
+    val subscriptionEntity = SubscriptionEntity(
+      subscriptionId = subscriptionId,
+      legacyPaymentProfileId = 1234,
+      amount = 50,
+      paymentSchedule = SubscriptionPaymentSchedule.MONDAY,
+      startDate = LocalDate.now(),
+      endDate = null,
+      subscriptionType = "",
+      reference = "",
+      createdBy = "",
+      createdAt = Instant.now(),
+      prisonId = "LEI",
+      prisonNumber = "A1234BC",
+      subAccountRef = SubAccountRef.SPENDS,
+    )
 
     @BeforeEach
     fun setup() {
-      val subscriptionEntity = SubscriptionEntity(
-        subscriptionId = subscriptionId,
-        legacyPaymentProfileId = 1234,
-        amount = 50,
-        paymentSchedule = SubscriptionPaymentSchedule.MONDAY,
-        startDate = LocalDate.now(),
-        endDate = null,
-        subscriptionType = "",
-        reference = "",
-        createdBy = "",
-        createdAt = Instant.now(),
-        prisonId = "LEI",
-        prisonNumber = "A1234BC",
-        subAccountRef = SubAccountRef.SPENDS,
-      )
+      whenever { subscriptionsRepository.findBySubscriptionId((subscriptionId)) }.thenReturn(subscriptionEntity)
 
-      whenever { subscriptionsRepository.getSubscriptionEntityBySubscriptionId(subscriptionId) }.thenReturn(subscriptionEntity)
-
-      // whenever { generalLedgerApiClient.postTransaction()}
+      whenever {
+        generalLedgerApiClient.postTransaction(
+          request = any(),
+          idempotencyKey = eq(idempotencyKey),
+        )
+      }
     }
   }
 }
