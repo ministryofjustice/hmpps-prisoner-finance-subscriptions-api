@@ -76,5 +76,9 @@ generic-service:
     domain-events-prisoner-finance-dlq-subscriptions-api:
       HMPPS_SQS_QUEUES_DOMAINEVENTS_DLQ_NAME: "sqs_queue_name"
 
+    hmpps-prisoner-finance-subscriptions-api-client-creds:
+      SUBSCRIPTIONS_API_CLIENT_ID: 'API_CLIENT_ID'
+      SUBSCRIPTIONS_API_CLIENT_SECRET: 'API_CLIENT_SECRET'
+
 generic-prometheus-alerts:
   targetApplication: hmpps-prisoner-finance-subscriptions-api

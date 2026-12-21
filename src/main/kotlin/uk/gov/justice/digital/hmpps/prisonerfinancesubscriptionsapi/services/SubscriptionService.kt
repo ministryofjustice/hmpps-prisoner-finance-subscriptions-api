@@ -8,19 +8,25 @@ import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.config.CustomException
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.entities.IdempotencyEntity
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.enums.SubscriptionsStatus
+import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.request.CreateSubscriptionPaymentRequest
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.request.CreateSubscriptionRequest
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.request.UpdateSubscriptionRequest
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.response.AccountSubscriptionSummaryResponse
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.response.PagedResponse
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.response.SubscriptionResponse
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.repositories.IdempotencyKeyDataRepository
+import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.repositories.SubscriptionsPaymentsRepository
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.repositories.SubscriptionsRepository
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.utils.toPageResponse
 import java.time.LocalDate
 import java.util.UUID
 
 @Service
-class SubscriptionService(private val subscriptionsRepository: SubscriptionsRepository, private val idempotencyRepository: IdempotencyKeyDataRepository) {
+class SubscriptionService(
+  private val subscriptionsRepository: SubscriptionsRepository,
+  private val subscriptionsPaymentsRepository: SubscriptionsPaymentsRepository,
+  private val idempotencyRepository: IdempotencyKeyDataRepository,
+) {
   @Transactional(rollbackOn = [Exception::class, Error::class])
   fun createSubscription(createSubscriptionRequest: CreateSubscriptionRequest, idempotencyKey: UUID): SubscriptionResponse {
     createSubscriptionRequest.endDate?.let { endDate ->
@@ -104,5 +110,8 @@ class SubscriptionService(private val subscriptionsRepository: SubscriptionsRepo
     }
 
     subscriptionsRepository.saveAll(subscriptions)
+  }
+
+  fun paySubscription(subscriptionId: String, request: CreateSubscriptionPaymentRequest, idempotencyKey: UUID) {
   }
 }

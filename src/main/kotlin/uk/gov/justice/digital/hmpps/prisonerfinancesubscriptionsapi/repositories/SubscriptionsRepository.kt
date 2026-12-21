@@ -26,4 +26,5 @@ interface SubscriptionsRepository : JpaRepository<SubscriptionEntity, UUID> {
   fun getSubscriptionEntitiesByPrisonNumber(prisonNumber: String, pageable: Pageable? = null): Page<SubscriptionEntity>
 
   fun getSubscriptionEntitiesByPrisonNumberAndEndDateIsBefore(prisonNumber: String, endDate: LocalDate = LocalDate.now(), pageable: Pageable? = null): Page<SubscriptionEntity>
+  fun findBySubscriptionId(subscriptionId: UUID): MutableList<SubscriptionEntity>
 }

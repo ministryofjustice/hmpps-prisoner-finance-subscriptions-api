@@ -18,6 +18,7 @@ import org.mockito.kotlin.whenever
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
+import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.clients.GeneralLedgerApiClient
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.config.CustomException
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.entities.IdempotencyEntity
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.entities.SubAccountRef
@@ -28,6 +29,7 @@ import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.reque
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.request.UpdateSubscriptionRequest
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.models.response.SubscriptionResponse
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.repositories.IdempotencyKeyDataRepository
+import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.repositories.SubscriptionsPaymentsRepository
 import uk.gov.justice.digital.hmpps.prisonerfinancesubscriptionsapi.repositories.SubscriptionsRepository
 import java.time.Instant
 import java.time.LocalDate
@@ -41,6 +43,12 @@ class SubscriptionServiceTest {
 
   @Mock
   lateinit var subscriptionsRepository: SubscriptionsRepository
+
+  @Mock
+  lateinit var subscriptionsPaymentsRepository: SubscriptionsPaymentsRepository
+
+  @Mock
+  lateinit var generalLedgerApiClient: GeneralLedgerApiClient
 
   @InjectMocks
   private lateinit var subscriptionService: SubscriptionService
@@ -631,6 +639,40 @@ class SubscriptionServiceTest {
         assertThat(mockSubscriptions[i].subscriptionId).isEqualTo(subscription.subscriptionId)
         assertThat(subscription.prisonNumber).isEqualTo(survivedPrisonNumber)
         assertThat(subscription.updatedBy).isEqualTo("DPS-Merge-Event")
+      }
+    }
+  }
+
+  @Nested
+  inner class PaySubscription {
+    val subscriptionId: UUID = UUID.randomUUID()
+    val idempotencyKey: UUID = UUID.randomUUID()
+
+    val subscriptionEntity = SubscriptionEntity(
+      subscriptionId = subscriptionId,
+      legacyPaymentProfileId = 1234,
+      amount = 50,
+      paymentSchedule = SubscriptionPaymentSchedule.MONDAY,
+      startDate = LocalDate.now(),
+      endDate = null,
+      subscriptionType = "",
+      reference = "",
+      createdBy = "",
+      createdAt = Instant.now(),
+      prisonId = "LEI",
+      prisonNumber = "A1234BC",
+      subAccountRef = SubAccountRef.SPENDS,
+    )
+
+    @BeforeEach
+    fun setup() {
+      whenever { subscriptionsRepository.findBySubscriptionId((subscriptionId)) }.thenReturn(subscriptionEntity)
+
+      whenever {
+        generalLedgerApiClient.postTransaction(
+          request = any(),
+          idempotencyKey = eq(idempotencyKey),
+        )
       }
     }
   }
